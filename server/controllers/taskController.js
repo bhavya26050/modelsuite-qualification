@@ -40,11 +40,24 @@ const getTaskById = async (req, res) => {
 const createTask = async (req, res) => {
   const { title, description, status, assignedTo, dueDate } = req.body;
 
+  // Validate payload
+  if (
+  !title?.trim() ||
+  !description?.trim() ||
+  !status?.trim() ||
+  !dueDate
+) {
+  return res.status(400).json({
+    message:
+      "Title, description, status and due date are required."
+  });
+}
+
   try {
     const task = await Task.create({
-      title,
-      description,
-      status,
+      title: title.trim(),
+      description: description.trim(),
+      status: status.trim(),
       assignedTo: assignedTo || null,
       dueDate,
       createdBy: req.user._id,
@@ -52,7 +65,9 @@ const createTask = async (req, res) => {
 
     res.status(201).json(task);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({
+      message: error.message,
+    });
   }
 };
 
