@@ -96,11 +96,7 @@ const updateTask = async (req, res) => {
     ).populate('assignedTo', 'name email');
 
     if (updated.assignedTo) {
-      const assignedUser = await User.findById(updated.assignedTo);
-
-      if (assignedUser) {
-        notifyAssignment(updated, assignedUser);
-      }
+      notifyAssignment(updated, updated.assignedTo);
     }
 
     res.json(updated);

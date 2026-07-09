@@ -1,4 +1,5 @@
-﻿const Task = require('../models/Task');
+﻿const User = require("../models/User");
+const { notifyAssignment } = require("../utils/notification");
 
 // @desc  Get all available (Open) tasks
 // @route GET /api/talent/tasks/available
@@ -59,6 +60,11 @@ const claimTask = async (req, res) => {
       return res.status(409).json({
         message: "Task has already been claimed.",
       });
+    }
+    const user = await User.findById(req.user._id);
+
+    if (user) {
+      notifyAssignment(task, user);
     }
 
     res.json(task);
