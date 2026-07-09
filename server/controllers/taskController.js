@@ -1,4 +1,6 @@
-﻿const Task = require('../models/Task');
+﻿const Task = require("../models/Task");
+const User = require("../models/User");
+const { notifyAssignment } = require("../utils/notification");
 
 // @desc  Get all tasks
 // @route GET /api/tasks
@@ -42,16 +44,16 @@ const createTask = async (req, res) => {
 
   // Validate payload
   if (
-  !title?.trim() ||
-  !description?.trim() ||
-  !status?.trim() ||
-  !dueDate
-) {
-  return res.status(400).json({
-    message:
-      "Title, description, status and due date are required."
-  });
-}
+    !title?.trim() ||
+    !description?.trim() ||
+    !status?.trim() ||
+    !dueDate
+  ) {
+    return res.status(400).json({
+      message:
+        "Title, description, status and due date are required."
+    });
+  }
 
   try {
     const task = await Task.create({
@@ -62,6 +64,14 @@ const createTask = async (req, res) => {
       dueDate,
       createdBy: req.user._id,
     });
+
+    if (task.assignedTo) {
+      const assignedUser = await User.findById(task.assignedTo);
+
+      if (assignedUser) {
+        notifyAssignment(task, assignedUser);
+      }
+    }
 
     res.status(201).json(task);
   } catch (error) {
@@ -84,6 +94,14 @@ const updateTask = async (req, res) => {
       { ...req.body },
       { new: true }
     ).populate('assignedTo', 'name email');
+
+    if (updated.assignedTo) {
+      const assignedUser = await User.findById(updated.assignedTo);
+
+      if (assignedUser) {
+        notifyAssignment(updated, assignedUser);
+      }
+    }
 
     res.json(updated);
   } catch (error) {
